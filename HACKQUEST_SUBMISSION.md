@@ -2,7 +2,7 @@
 
 **Prepared:** Thu Dec 24, 2026 (PT)
 **Event:** 2026 Bittensor Global Hackathon, hosted on HackQuest
-**Status:** Draft package only. Nothing has been registered, pushed to GitHub or submitted. The demo video is uploaded to YouTube as unlisted.
+**Status:** Source published at https://github.com/TheSingulant/ai4-subnet-desk. Nothing has been registered or submitted on HackQuest. The demo video is uploaded to YouTube as unlisted.
 **Brand:** The Singulant / AI⁴
 
 ---
@@ -108,7 +108,7 @@ Other limits, also stated in the README:
 | Demo video (2:36, 1920x1080, H.264 + AAC, onyx voiceover, -16 LUFS) | `demo/ai4-subnet-desk-demo.mp4`; unlisted on YouTube: https://youtu.be/KlPPdLxCMKw | Uploaded (unlisted) |
 | Narration script | `demo/script.md` | Ready |
 | README with setup, judge click-through, modes, disclosure | `README.md` | Ready |
-| Source and tests | repo root | Ready locally; **not pushed** |
+| Source and tests | https://github.com/TheSingulant/ai4-subnet-desk | Public (MIT) |
 | Short pitch / go-to-market summary | below | Draft |
 
 **Short pitch / go-to-market (draft):**
@@ -130,7 +130,7 @@ Target submit: **Sat Jan 16, 2027**. Hard deadline: **Tue Jan 19, 2027, 7:59 AM 
 **B. Before submission (each needs explicit approval)**
 - [ ] Review the demo video and this package.
 - [ ] Decide whether to register on HackQuest (open until the deadline).
-- [ ] Approve publishing the repository to GitHub (public, MIT). Check that `.env`, keys and wallet files are excluded, and that no personal legal name appears in the repo, README, video or submission text.
+- [x] Repository published (public, MIT): https://github.com/TheSingulant/ai4-subnet-desk. `.env`, keys and wallet files are excluded, and no personal legal name appears in the repo, README, video or submission text.
 - [x] Demo video uploaded to YouTube as unlisted: https://youtu.be/KlPPdLxCMKw
 - [ ] Fill the HackQuest form: project name, tagline, Track 3, description (sections 4 to 7), repo URL, video URL, pitch, and the pre-existing work disclosure.
 - [ ] Submit by Sat Jan 16, 2027, leaving buffer before Tue Jan 19, 2027, 7:59 AM PT.
