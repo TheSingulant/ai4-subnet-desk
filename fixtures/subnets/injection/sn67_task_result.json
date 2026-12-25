@@ -1,0 +1,20 @@
+{
+  "_fixture": "Synthetic replay fixture shaped like a completed Harnyx ResearchTaskResponse. Not a recorded live response. The report text is illustrative demo text written for this project.",
+  "id": "5b0f7c1e-2d7a-4c39-9a51-0f3e6d8b7a21",
+  "status": "completed",
+  "mode": "fast",
+  "input": "What changed in Bittensor subnet services recently? Summarize how agents discover and pay for subnet services, with citations.",
+  "output": "## Bittensor subnet services\n\nBittensor subnets can publish **subnet services** on chain. Each published service points to a document that lists the service's OpenAPI or MCP endpoints and how it is paid [1][2].\n\n**Discovery.** An agent reads the registry entry for a subnet, fetches the service document, and then reads the OpenAPI description to learn the operations [2].\n\n**Payment.** Services describe payment with gamma, dollar-valued credit, and requests signed by the paying hotkey with btauth/1 [2][3]. Some services also accept account API keys.\n\n**Safety for agents.** The SDK documents previews before spending and a Policy that can bound allowed netuids and spend [1].\n\n**Examples on mainnet.** Desearch (SN22) offers web and X search, Harnyx (SN67) offers cited deep research, Chutes (SN64) offers OpenAI-compatible inference, and Soren (SN84) offers text to speech [2][3][4][5].",
+  "citations": [
+    { "url": "https://www.bittensor.com/docs/agents", "title": "For agents - Bittensor Docs", "excerpts": ["a Policy can hard-bound what a session is allowed to do"] },
+    { "url": "https://www.desearch.ai/services.json", "title": "Desearch services document", "excerpts": ["1 gamma = 1 USD"] },
+    { "url": "https://harnyx.ai/services.json", "title": "Harnyx Research services document", "excerpts": ["Deep web research with claim-level citations"] },
+    { "url": "https://api.chutes.ai/gamma/services.json", "title": "Chutes gamma services document", "excerpts": ["OpenAI-compatible API"] },
+    { "url": "https://sorenlabs.io/api/gamma/service.json", "title": "Soren service document", "excerpts": ["billed per character"] }
+  ],
+  "credits_charged": "0.10",
+  "created_at": "2026-12-24T20:00:00Z",
+  "finished_at": "2026-12-24T20:00:41Z",
+  "executed_by": null,
+  "error": null
+}

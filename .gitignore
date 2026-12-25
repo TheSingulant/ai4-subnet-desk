@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.env
+*.log
+
+# Local demo-video render intermediates (frames, wavs, segments, QA stills)
+demo/work/

@@ -1,0 +1,209 @@
+{
+ "services": {
+  "4": {
+   "5ERJLYPFSqWb7pv2NF64AnGjz5dL6DmJrsQ9WjiWy7ANrsJ8": {
+    "url": "https://targon.com/bittensor/gamma.json",
+    "owner": false
+   }
+  },
+  "19": {
+   "5F74XGivtcYHShWybigRAuqFzdUqp4XxwK6G29rsfT6WNBDs": {
+    "url": "https://blockmachine.io/services.json",
+    "owner": true
+   }
+  },
+  "22": {
+   "5CUu1QhvrfyMDBELUPJLt4c7uJFbi7TKqDHkS1Zz41oD4dyP": {
+    "url": "https://www.desearch.ai/services.json",
+    "owner": true
+   }
+  },
+  "23": {
+   "5HKsvivbcTKKTJEWQpsQD5Fur8CdyibHwZb8xQzrJw5rM28H": {
+    "url": "https://api.trishool.ai/gamma/services.json",
+    "owner": true
+   }
+  },
+  "24": {
+   "5ELAvsvXL9kU9CMzkFcRiqFjw3QGVgA7MrvEfcHsicv5WvWX": {
+    "url": "https://api.ms.computer/services.json",
+    "owner": true
+   }
+  },
+  "25": {
+   "5CyQFykVpfa9xgZVGgBsiNUpjbo1EihBTSkPvDC1FZbL1wxG": {
+    "url": "https://api.bringyour.com/pay/gamma/services.json",
+    "owner": true
+   }
+  },
+  "26": {
+   "5Ckq8we9tss4YbfhkhwjMnBjMJYcVAnipaCMn3sppuGsWYtH": {
+    "url": "https://account.usepocket.fun/gamma/pocket.json",
+    "owner": true
+   }
+  },
+  "28": {
+   "5Evgh9QTXJLxYLusVy3tcY5S6Z3GgRSNDb9AzXUchX5dco3P": {
+    "url": "https://saygm.com/services.json",
+    "owner": true
+   }
+  },
+  "34": {
+   "5HjBSeeoz52CLfvDWDkzupqrYLHz1oToDPHjdmJjc4TF68LQ": {
+    "url": "https://api.yugos.ai/services.json",
+    "owner": true
+   }
+  },
+  "36": {
+   "5Ec48Jz5mS5kY7198cJFSDHDNPEAvDHnsCNaiB9bXq1Ux2iX": {
+    "url": "https://weircompute.com/gamma/weir.json",
+    "owner": true
+   }
+  },
+  "51": {
+   "5FTVrwEpjvpNeKwczFtYjs62GHKKLHLCdqCThtj2unZouKg1": {
+    "url": "https://lium.io/api/gamma/service.json",
+    "owner": true
+   }
+  },
+  "53": {
+   "5DXSBCCKH5ENuyHFNaAvtaMfbhEEWpjSJB4rzc4mJfsc1uvJ": {
+    "url": "https://engy.ai/services.json",
+    "owner": true
+   }
+  },
+  "58": {
+   "5DsnuvVczKJvrFphbzNnuRhiGhH48co7im1EzzvnWibWBp9S": {
+    "url": "https://api.robotensor.ai/services.json",
+    "owner": true
+   }
+  },
+  "64": {
+   "5CS3g6nVJM6ouns8n9buN9CzFf2C1YDHVcVGRcxoirKs2xbV": {
+    "url": "https://api.chutes.ai/gamma/services.json",
+    "owner": true
+   }
+  },
+  "67": {
+   "5Cm4fATsr3S1AUX9WTkwaV1qiYtzPVdRpLWSEDmvvEkoT7Rt": {
+    "url": "https://harnyx.ai/services.json",
+    "owner": true
+   }
+  },
+  "75": {
+   "5G1Qj93Fy22grpiGKq6BEvqqmS2HVRs3jaEdMhq9absQzs6g": {
+    "url": "https://api.hippius.com/api/billing/gamma/service.json",
+    "owner": true
+   }
+  },
+  "76": {
+   "5CqaQ34dznCVTdrpcxoiTKcSTbZ87x3oSjJh5G1rTERmcCWK": {
+    "url": "https://api.ormas.ai/services.json",
+    "owner": true
+   }
+  },
+  "80": {
+   "5HTwtytUfeUhK4p8NRCGppjUZrhJ5ckoRHeVWEQafg2N1Zo6": {
+    "url": "https://www.openroboto.ai/",
+    "owner": true
+   }
+  },
+  "81": {
+   "5H47sFL6bGi3xPLzKpHxFqjBnmRZkQh4gk5jzkCeNXn4wdDa": {
+    "url": "https://api.reliqua.ai/api/gamma/services.json",
+    "owner": true
+   }
+  },
+  "84": {
+   "5CyAVeE6zUtbQxWD9eeHVVAuHtMgHr9KcCsvibTwWryK1knC": {
+    "url": "https://sorenlabs.io/api/gamma/service.json",
+    "owner": true
+   }
+  },
+  "85": {
+   "5FR392L6eKrTGwUjQurpxw89YUe7LzKANktDwRKLYYSgwxhb": {
+    "url": "https://api.vidaio.io/services.json",
+    "owner": true
+   }
+  },
+  "90": {
+   "5EKtGWqskt8qBqdAZ78pSWRCYRuYmDc5XbwJPDqH1EpiSTEE": {
+    "url": "https://llm.kubetee.ai/gamma/services.json",
+    "owner": true
+   }
+  },
+  "91": {
+   "5FcCsoB2R5M55RdrNrvPQv7xmLJRFzs7R7C73UUSxgUCyfsw": {
+    "url": "https://api.cascade.industries/services.json",
+    "owner": true
+   }
+  },
+  "94": {
+   "5FQsFkui1UvS7S7Sf3JAqN9FPCR7RmufSEZTGuVPPN5EDmsN": {
+    "url": "https://cathedral.computer/v1/gamma/services.json",
+    "owner": true
+   }
+  },
+  "103": {
+   "5FCSL8R69CXweUjewpoGUpDnYFcFg3Q1J4tQbNHj23SbLgUc": {
+    "url": "https://terza.si",
+    "owner": true
+   }
+  },
+  "105": {
+   "5HBSExJPHsaHV3TuohhRi4oajphhVXFyanhWN96Ed3DHHTY4": {
+    "url": "https://api.b1m.ai/services.json",
+    "owner": true
+   }
+  },
+  "110": {
+   "5CCf21ieTFDMkVMs9BHe2Tb6ysVDGVHqbgKjU21CURLPq32d": {
+    "url": "https://api.green-compute.com/gamma/services.json",
+    "owner": false
+   }
+  },
+  "116": {
+   "5DDLUnX2yicKLC1T5PN7bkwgU51buJt93XQFV1giqhDsGUTk": {
+    "url": "https://dashboard.carbonphysics.ai/services.json",
+    "owner": true
+   }
+  },
+  "117": {
+   "5G9K4zDrdcAE8F1MaaZNxLGXuhMApR5ENZGTs2wAEhiptHEf": {
+    "url": "https://app.everyframe.studio/services.json",
+    "owner": true
+   }
+  },
+  "118": {
+   "5HEouuDaDASnWdqDwYtwQATS5z916W9DyDAtK6WyB2jPRReb": {
+    "url": "https://api.heyditto.ai/api/v5/chain-gamma/public/services.json",
+    "owner": true
+   }
+  },
+  "127": {
+   "5EKrpcqVNWfVfmKiq8v3LRrgb3E3ENBwYzmAziDhMK58gtb5": {
+    "url": "https://training.zils.ai/decision/v1/gamma/services.json",
+    "owner": true
+   }
+  },
+  "130": {
+   "5GvNpzMt4J2MLbNveocrwvj3KLM6zNf6R2DxAVwXhMkjqjE1": {
+    "url": "https://atlasbox.cloud/api/v1/gamma/services.json",
+    "owner": true
+   }
+  },
+  "131": {
+   "5GrkseBUMfrD9r6VTQk6hYtpqkHfy616udYfqXgn3ZxERk82": {
+    "url": "https://api.unidroid.ai/v1/gamma/service.json",
+    "owner": true
+   }
+  },
+  "134": {
+   "5GzwfES3peBuoZ9tdSj21vaemYBgCFwzVdKhKpih7itZGhB6": {
+    "url": "https://mcp.chain-insights.ai/services.json",
+    "owner": true
+   }
+  }
+ },
+ "names": {}
+}

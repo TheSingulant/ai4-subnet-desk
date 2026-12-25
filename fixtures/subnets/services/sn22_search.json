@@ -1,0 +1,36 @@
+{
+  "_fixture": "Synthetic replay fixture shaped like the Desearch SearchResponse schema. Not a recorded live response. Source links point to real public pages; titles and highlights are illustrative summaries written for the demo.",
+  "results": [
+    {
+      "title": "For agents - Bittensor Docs",
+      "url": "https://www.bittensor.com/docs/agents",
+      "highlights": ["Every operation is discoverable at runtime with a JSON schema, every mutation can be previewed before it spends anything, and a Policy can hard-bound what a session is allowed to do."]
+    },
+    {
+      "title": "Desearch services document (SN22)",
+      "url": "https://www.desearch.ai/services.json",
+      "highlights": ["Live AI, web, and X search APIs for agents. Payment: gamma with btauth/1 signatures; 1 gamma = 1 USD."]
+    },
+    {
+      "title": "Harnyx Research services document (SN67)",
+      "url": "https://harnyx.ai/services.json",
+      "highlights": ["Deep web research with claim-level citations from Bittensor Subnet 67. Research tasks are asynchronous."]
+    },
+    {
+      "title": "Chutes gamma services document (SN64)",
+      "url": "https://api.chutes.ai/gamma/services.json",
+      "highlights": ["Serverless AI inference on Bittensor subnet 64, with an OpenAI-compatible API."]
+    },
+    {
+      "title": "Soren service document (SN84)",
+      "url": "https://sorenlabs.io/api/gamma/service.json",
+      "highlights": ["Text to speech with a choice of models and voices, billed per character."]
+    }
+  ],
+  "summary": null,
+  "meta": { "request_id": "fixture-sn22-services-0001", "count": 5 },
+  "cost_usd": 0.003,
+  "usage_count": 10,
+  "service": "search",
+  "currency": "USD"
+}

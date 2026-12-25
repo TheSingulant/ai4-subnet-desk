@@ -1,0 +1,17 @@
+{
+  "_fixture": "Synthetic replay fixture shaped like an OpenAI-compatible chat completion from Chutes. Not a recorded live response.",
+  "id": "chatcmpl-fixture-payments-0001",
+  "object": "chat.completion",
+  "model": "fixture/replay",
+  "choices": [
+    {
+      "index": 0,
+      "finish_reason": "stop",
+      "message": {
+        "role": "assistant",
+        "content": "{\n  \"title\": \"How AI agents pay for Bittensor subnet services\",\n  \"summary\": \"Agents pay subnet services with gamma, dollar-valued credit tied to the paying hotkey, and sign each request with btauth/1. Some services also accept account API keys. Spend can be bounded before sending by previews, SDK policy and an owner policy like the Rulebook gate.\",\n  \"key_points\": [\n    \"Gamma is dollar-valued credit for the paying hotkey; requests carry a btauth/1 hotkey signature [1].\",\n    \"Prices are published per service, for example 0.10 USD per Harnyx research task [2], and per-character billing for Soren speech [3].\",\n    \"The SDK documents previews before spending and a Policy that bounds netuids and spend [4].\",\n    \"A desk-level policy can add the agent's identity, the owner's caps and an audit trail that the subnet itself does not keep.\"\n  ],\n  \"caveats\": [\n    \"Published prices change; check the pricing document before relying on a number.\"\n  ]\n}"
+      }
+    }
+  ],
+  "usage": { "prompt_tokens": 1290, "completion_tokens": 241, "total_tokens": 1531 }
+}

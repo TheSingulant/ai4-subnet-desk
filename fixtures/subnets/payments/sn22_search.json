@@ -1,0 +1,31 @@
+{
+  "_fixture": "Synthetic replay fixture shaped like the Desearch SearchResponse schema. Not a recorded live response. Source links point to real public pages; highlights are illustrative.",
+  "results": [
+    {
+      "title": "Desearch services document (SN22)",
+      "url": "https://www.desearch.ai/services.json",
+      "highlights": ["Payment: gamma, signature btauth/1. 1 gamma = 1 USD. The first credited spend opens an account for the spending hotkey."]
+    },
+    {
+      "title": "Harnyx pricing (SN67)",
+      "url": "https://harnyx.ai/pricing.json",
+      "highlights": ["create_research_task: 0.10 USD per call, charged on completion; failed tasks are not charged."]
+    },
+    {
+      "title": "Soren pricing (SN84)",
+      "url": "https://sorenlabs.io/api/gamma/pricing.json",
+      "highlights": ["Speech is priced per 1,000 characters and depends on the model."]
+    },
+    {
+      "title": "For agents - Bittensor Docs",
+      "url": "https://www.bittensor.com/docs/agents",
+      "highlights": ["Every mutation can be previewed before it spends anything, and a Policy can hard-bound what a session is allowed to do."]
+    }
+  ],
+  "summary": null,
+  "meta": { "request_id": "fixture-sn22-payments-0001", "count": 4 },
+  "cost_usd": 0.003,
+  "usage_count": 10,
+  "service": "search",
+  "currency": "USD"
+}

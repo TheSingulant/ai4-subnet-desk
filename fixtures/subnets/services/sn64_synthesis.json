@@ -1,0 +1,21 @@
+{
+  "_fixture": "Synthetic replay fixture shaped like an OpenAI-compatible chat completion from Chutes. Not a recorded live response.",
+  "id": "chatcmpl-fixture-services-0001",
+  "object": "chat.completion",
+  "model": "fixture/replay",
+  "choices": [
+    {
+      "index": 0,
+      "finish_reason": "stop",
+      "message": {
+        "role": "assistant",
+        "content": "{\n  \"title\": \"Bittensor subnet services: what agents can now use\",\n  \"summary\": \"Bittensor subnets can publish services on chain. An agent reads the registry, fetches the service document, and calls the listed endpoints, paying with gamma through hotkey-signed btauth/1 requests or, on some services, account API keys.\",\n  \"key_points\": [\n    \"Discovery is on chain: the subnet's published service points to a document listing OpenAPI or MCP endpoints [1][2].\",\n    \"Payment is metered: gamma is dollar-valued credit, and each request is signed by the paying hotkey with btauth/1 [2].\",\n    \"The SDK documents spending previews and a Policy that bounds allowed netuids and spend [1].\",\n    \"Four subnets cover a full research flow: Desearch search (SN22), Harnyx cited research (SN67), Chutes synthesis (SN64) and Soren speech (SN84) [2][3][4][5].\"\n  ],\n  \"caveats\": [\n    \"Service documents and prices can change; re-read them before relying on a price.\",\n    \"Subnet APIs authenticate the paying hotkey, not the agent or its owner's policy.\"\n  ]\n}"
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 1410,
+    "completion_tokens": 262,
+    "total_tokens": 1672
+  }
+}

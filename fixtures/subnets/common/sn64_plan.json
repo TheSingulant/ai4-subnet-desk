@@ -1,0 +1,17 @@
+{
+  "_fixture": "Synthetic replay fixture shaped like an OpenAI-compatible chat completion from Chutes (planner step). Not a recorded live response.",
+  "id": "chatcmpl-fixture-plan-0001",
+  "object": "chat.completion",
+  "model": "fixture/replay",
+  "choices": [
+    {
+      "index": 0,
+      "finish_reason": "stop",
+      "message": {
+        "role": "assistant",
+        "content": "{\"steps\": [{\"netuid\": 22, \"op\": \"POST /search\", \"purpose\": \"Find live sources\"}, {\"netuid\": 67, \"op\": \"POST /v1/research/tasks\", \"purpose\": \"Write a cited research report\"}, {\"netuid\": 64, \"op\": \"POST /v1/chat/completions\", \"purpose\": \"Synthesize the brief\"}, {\"netuid\": 84, \"op\": \"POST /v1/audio/speech\", \"purpose\": \"Narrate the brief\"}]}"
+      }
+    }
+  ],
+  "usage": { "prompt_tokens": 212, "completion_tokens": 96, "total_tokens": 308 }
+}

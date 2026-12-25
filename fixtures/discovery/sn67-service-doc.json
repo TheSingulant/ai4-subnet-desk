@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "name": "Harnyx Research",
+  "description": "Deep web research with claim-level citations from Bittensor Subnet 67.",
+  "publishers": [
+    {
+      "netuid": 67,
+      "hotkey": "5Cm4fATsr3S1AUX9WTkwaV1qiYtzPVdRpLWSEDmvvEkoT7Rt"
+    }
+  ],
+  "services": [
+    {
+      "type": "http",
+      "endpoint": "https://api.harnyx.ai",
+      "spec": "https://harnyx.ai/api/gamma.openapi.json",
+      "kind": "tool",
+      "job": "search",
+      "price": {
+        "unit": "call",
+        "usdMicros": 100000
+      },
+      "operations": [
+        "create_research_task"
+      ],
+      "wait": {
+        "result": "/v1/research/tasks/{id}",
+        "everySeconds": 10,
+        "maxSeconds": 900,
+        "done": [
+          "completed"
+        ],
+        "failed": [
+          "failed"
+        ]
+      }
+    }
+  ],
+  "payments": [
+    {
+      "type": "gamma",
+      "signature": "btauth/1",
+      "balance": "https://api.harnyx.ai/v1/gamma/balance"
+    }
+  ],
+  "pricing": "https://harnyx.ai/pricing.json",
+  "docs": "https://harnyx.ai/docs",
+  "icon": "https://harnyx.ai/harnyx-mark-1200.png"
+}

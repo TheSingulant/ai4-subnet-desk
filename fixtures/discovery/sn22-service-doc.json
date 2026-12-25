@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "name": "Desearch",
+  "description": "Live AI, web, and X search APIs for agents, search products, research tools, dashboards, and data workflows.",
+  "publishers": [
+    { "netuid": 22, "hotkey": "5CUu1QhvrfyMDBELUPJLt4c7uJFbi7TKqDHkS1Zz41oD4dyP" }
+  ],
+  "services": [
+    { "type": "openapi", "endpoint": "https://api.desearch.ai/openapi.json" },
+    {
+      "type": "mcp",
+      "endpoint": "https://mcp.desearch.ai/mcp",
+      "note": "The MCP server takes a Desearch API key or OAuth, not btauth/1. A hotkey calls the OpenAPI service."
+    }
+  ],
+  "payments": [
+    {
+      "type": "gamma",
+      "signature": "btauth/1",
+      "balance": "https://api.desearch.ai/desearch/balance",
+      "note": "1 gamma = 1 USD. The first credited spend opens an account for the spending hotkey; sign requests with that hotkey (sr25519, receiver = the publisher hotkey). No sign-up or API key."
+    }
+  ],
+  "pricing": "https://api.desearch.ai/pricing.json",
+  "docs": "https://www.desearch.ai/docs",
+  "console": "https://console.desearch.ai"
+}

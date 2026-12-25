@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI⁴ Subnet Desk · The Singulant</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <div class="mark">AI⁴</div>
+      <div>
+        <h1>Subnet Desk</h1>
+        <p class="sub">Policy-gated, identity-bound research agent on Bittensor subnets · by <strong>The Singulant</strong></p>
+      </div>
+    </div>
+    <div class="top-right">
+      <span class="guest">Guest mode · no login</span>
+      <div class="mode-toggle" role="group" aria-label="Subnet response mode">
+        <button id="mode-replay" class="mode active" data-mode="replay">Replay</button>
+        <button id="mode-live" class="mode" data-mode="live">Live</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="mode-banner" class="banner replay">Loading…</div>
+
+  <main>
+    <section class="card controls">
+      <div class="row">
+        <label>Agent .ai4 name
+          <input id="ai4" value="architect.ai4" spellcheck="false" autocomplete="off">
+        </label>
+        <label class="grow">Research question
+          <input id="question" value="What changed in Bittensor subnet services this month?" autocomplete="off">
+        </label>
+        <label>Identity and discovery reads
+          <select id="reads">
+            <option value="replay">Replay snapshot (offline)</option>
+            <option value="live">Live read-only (Polygon + service docs)</option>
+          </select>
+        </label>
+      </div>
+      <div class="presets" id="presets"></div>
+      <div class="row">
+        <button id="run" class="primary">Run the desk</button>
+        <span id="status" class="muted"></span>
+      </div>
+    </section>
+
+    <section class="grid2">
+      <div class="card" id="identity-card">
+        <h2><span class="step">1</span> Identity: .ai4 check and hotkey binding</h2>
+        <div id="identity" class="muted">Run the desk to verify the agent.</div>
+      </div>
+      <div class="card" id="discovery-card">
+        <h2><span class="step">2</span> Discovery: published subnet services</h2>
+        <div id="discovery" class="muted">Not run yet.</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="step">3</span> Plan and Rulebook gate <span id="policy-hash" class="mono small"></span></h2>
+      <div id="plan" class="muted">Not run yet.</div>
+      <div id="timeline"></div>
+    </section>
+
+    <section class="grid2">
+      <div class="card">
+        <h2><span class="step">4</span> Brief with citations</h2>
+        <div id="brief" class="muted">Not run yet.</div>
+      </div>
+      <div class="card">
+        <h2><span class="step">5</span> Spoken brief · SN84 Soren</h2>
+        <div id="audio" class="muted">Not run yet.</div>
+        <h3>Spend in this run</h3>
+        <div id="spend" class="muted">—</div>
+      </div>
+    </section>
+
+    <section class="card" id="receipts-card">
+      <h2><span class="step">6</span> Receipt chain (SHA-256, tamper-evident)</h2>
+      <div class="row">
+        <button id="verify">Verify chain</button>
+        <button id="tamper" class="danger">Tamper test: change one byte</button>
+        <button id="restore">Restore original</button>
+        <label class="inline"><input type="checkbox" id="only-run" checked> only this run</label>
+        <span id="verify-result" class="pill">not verified yet</span>
+      </div>
+      <div id="verify-detail" class="small muted"></div>
+      <div class="table-wrap"><table id="receipts"><thead><tr>
+        <th>#</th><th>kind</th><th>subnet</th><th>op</th><th>gate</th><th>rule</th><th>sent?</th><th>status</th><th>cost</th><th>prev_hash</th><th>entry_hash</th>
+      </tr></thead><tbody></tbody></table></div>
+      <details><summary>Receipt inspector: full JSON</summary><pre id="receipt-json" class="mono small"></pre></details>
+    </section>
+
+    <section class="card limits">
+      <h2>Honest limits</h2>
+      <ul>
+        <li><strong>Replay mode</strong> uses bundled fixtures: synthetic responses shaped like each subnet's published API, not recorded live responses. Replay latency numbers are illustrative. Nothing is sent to a subnet and nothing is spent.</li>
+        <li><strong>Live mode</strong> calls the real subnet services and needs server-side credentials (API keys or a btauth/1 hotkey wallet). Without them a live call fails and is shown as failed; it never silently falls back to replay.</li>
+        <li>The replay narration is a stand-in made with a digital male text-to-speech voice, not SN84 Soren audio. Live mode uses Soren.</li>
+        <li>The .ai4 check reads the name's public control record. It shows what the holder published; it does not prove that whoever is calling holds the named agent key.</li>
+        <li>The hotkey binding in this demo is signed by a demo binding key shipped with the project, not by the Polygon holder of architect.ai4.</li>
+        <li>The receipt chain proves the log was not changed after it was written. It does not prove that a subnet's answer is true.</li>
+        <li>Costs are metered service spend in USD from published list prices or the service's own cost report, as labeled on each call.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>AI⁴ Subnet Desk · The Singulant · 2026 Bittensor Global Hackathon, Track 3 · MIT License</footer>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+{
+  "name": "ai4-subnet-desk",
+  "version": "0.1.0",
+  "description": "AI4 Subnet Desk by The Singulant: a policy-gated, identity-bound research agent on Bittensor subnets (Desearch SN22, Harnyx SN67, Chutes SN64, Soren SN84).",
+  "license": "MIT",
+  "author": "The Singulant",
+  "type": "module",
+  "private": false,
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node src/server.ts",
+    "demo": "node src/cli.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && node scripts/copy-assets.mjs",
+    "start:dist": "node dist/src/server.js",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "check": "npm run typecheck && npm run build && npm test",
+    "fixtures:audio": "python3 scripts/make_replay_audio.py"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "typescript": "^5.9.3"
+  }
+}

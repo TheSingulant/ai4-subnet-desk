@@ -1,0 +1,7 @@
+{
+  "_fixture": "Placeholder voice list for replay. Not a recorded Soren response; the live voice list needs credentials. The desk picks a voice whose name or description says male.",
+  "voices": [
+    { "id": "fixture-male-01", "name": "Demo male voice (replay)", "description": "Placeholder for a Soren male English voice" },
+    { "id": "fixture-voice-02", "name": "Demo voice 2 (replay)", "description": "Placeholder" }
+  ]
+}

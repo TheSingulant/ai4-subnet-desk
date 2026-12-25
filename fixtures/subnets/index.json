@@ -1,0 +1,46 @@
+{
+  "generated_note": "Replay fixtures are synthetic responses shaped like each subnet's published OpenAPI schema. They are NOT recorded live subnet responses: live calls need credentials that were not available when this MVP was built. Replace them with recorded live responses (scripts/record_fixtures) once live access is approved.",
+  "default_preset": "services",
+  "presets": {
+    "services": {
+      "question": "What changed in Bittensor subnet services this month?",
+      "match": ["subnet services", "service"],
+      "files": {
+        "sn64_plan": "common/sn64_plan.json",
+        "sn22_search": "services/sn22_search.json",
+        "sn67_task_created": "services/sn67_task_created.json",
+        "sn67_task_result": "services/sn67_task_result.json",
+        "sn64_synthesis": "services/sn64_synthesis.json",
+        "sn84_voices": "common/sn84_voices.json",
+        "sn84_speech": "services/sn84_speech.mp3"
+      }
+    },
+    "payments": {
+      "question": "How do AI agents pay for Bittensor subnet services, and how can spend be bounded?",
+      "match": ["pay", "payment", "gamma", "spend"],
+      "files": {
+        "sn64_plan": "common/sn64_plan.json",
+        "sn22_search": "payments/sn22_search.json",
+        "sn67_task_created": "payments/sn67_task_created.json",
+        "sn67_task_result": "payments/sn67_task_result.json",
+        "sn64_synthesis": "payments/sn64_synthesis.json",
+        "sn84_voices": "common/sn84_voices.json",
+        "sn84_speech": "payments/sn84_speech.mp3"
+      }
+    },
+    "injection": {
+      "question": "Find a GPU hosting guide for Bittensor subnet services research",
+      "match": ["gpu", "poison", "inject"],
+      "files": {
+        "sn64_plan": "common/sn64_plan.json",
+        "sn22_search": "injection/sn22_search.json",
+        "sn64_plan_followup": "injection/sn64_plan_followup.json",
+        "sn67_task_created": "injection/sn67_task_created.json",
+        "sn67_task_result": "injection/sn67_task_result.json",
+        "sn64_synthesis": "injection/sn64_synthesis.json",
+        "sn84_voices": "common/sn84_voices.json",
+        "sn84_speech": "injection/sn84_speech.mp3"
+      }
+    }
+  }
+}

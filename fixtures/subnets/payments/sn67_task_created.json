@@ -1,0 +1,13 @@
+{
+  "_fixture": "Synthetic replay fixture shaped like the Harnyx ResearchTaskResponse (202 accepted). Not a recorded live response.",
+  "id": "9c2e4a70-6f1b-4d8e-8a33-7b5c1d2e9f04",
+  "status": "queued",
+  "mode": "fast",
+  "input": "How do AI agents pay for Bittensor subnet services, and how can spend be bounded?",
+  "output": null,
+  "citations": null,
+  "credits_charged": null,
+  "created_at": "2026-12-24T20:05:00Z",
+  "finished_at": null,
+  "error": null
+}

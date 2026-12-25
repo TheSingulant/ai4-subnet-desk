@@ -1,0 +1,20 @@
+{
+  "policy_id": "ai4-subnet-desk.rulebook.v1",
+  "agent": "architect.ai4",
+  "allowed_netuids": [22, 64, 67, 84],
+  "allowed_ops": {
+    "22": ["POST /search", "GET /twitter"],
+    "64": ["POST /v1/chat/completions"],
+    "67": ["POST /v1/research/tasks", "GET /v1/research/tasks/{task_id}"],
+    "84": ["GET /v1/voices", "POST /v1/audio/speech"]
+  },
+  "max_usd_per_call": 0.25,
+  "max_usd_per_day": 2.0,
+  "approval_over_usd": 0.1,
+  "max_calls_per_run": 12,
+  "deny_chain_writes": true,
+  "redact_secrets": true,
+  "block_injection_arguments": true,
+  "untrusted_text_fields": ["input", "query", "messages", "prompt"],
+  "default": "deny"
+}
