@@ -17,7 +17,8 @@
     "start:dist": "node dist/src/server.js",
     "test": "node --test \"test/**/*.test.ts\"",
     "check": "npm run typecheck && npm run build && npm test",
-    "fixtures:audio": "python3 scripts/make_replay_audio.py"
+    "fixtures:audio": "python3 scripts/make_replay_audio.py",
+    "verify": "node src/verify-receipts.ts"
   },
   "devDependencies": {
     "@types/node": "^24.19.5",

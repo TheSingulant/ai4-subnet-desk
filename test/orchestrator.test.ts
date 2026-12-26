@@ -14,7 +14,8 @@ test("normal replay run uses all four subnets, produces a brief, audio and a val
   assert.equal(r.identity.verdict, "valid");
   assert.equal(r.identity.binding?.ok, true);
   assert.deepEqual(r.spend.subnets_called, [22, 64, 67, 84]);
-  assert.match(r.spend.bonus_note, /\+8/);
+  assert.match(r.spend.bonus_note, /^4 distinct subnets completed substantive calls \(replay/);
+  assert.doesNotMatch(r.spend.bonus_note, /bonus|\+8/);
   assert.ok(r.brief && r.brief.sources.length > 0);
   assert.ok(r.audio?.available);
   for (const t of r.timeline) { assert.equal(t.verdict, "ALLOW"); assert.equal(t.mode, "replay"); }
@@ -68,7 +69,7 @@ async function mockSubnets(): Promise<{ server: Server; base: string; seen: Seen
       const b = JSON.parse(body || "{}");
       const sys = String(b.messages?.[0]?.content ?? "");
       const content = sys.includes("You plan")
-        ? JSON.stringify({ steps: [{ netuid: 22, op: "POST /search", purpose: "Find live sources" }] })
+        ? JSON.stringify({ steps: [{ netuid: 22, op: "POST /search", purpose: "Find live sources" }, { netuid: 67, op: "POST /v1/research/tasks", purpose: "Research" }, { netuid: 64, op: "POST /v1/chat/completions", purpose: "Synthesize" }, { netuid: 84, op: "POST /v1/audio/speech", purpose: "Narrate" }] })
         : JSON.stringify({ title: "Mock brief", summary: "Mock summary", key_points: ["one"], caveats: [] });
       return send(200, { id: "mock", choices: [{ message: { role: "assistant", content } }], usage: { prompt_tokens: 100, completion_tokens: 50 } });
     }

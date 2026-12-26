@@ -6,6 +6,8 @@ import { readFileSync, existsSync, statSync } from "node:fs";
 import { extname, join, normalize, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createDesk } from "./desk.ts";
+import { optionalEnv } from "./env.ts";
+import { timingSafeEqual } from "node:crypto";
 import { verifyChain } from "./receipts.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -20,6 +22,21 @@ function loadDotEnv(path: string) {
 loadDotEnv(join(ROOT, ".env"));
 
 const desk = createDesk(ROOT);
+
+/**
+ * Owner guard for state-changing requests that can spend or release spend.
+ * - If SUBNET_DESK_OWNER_TOKEN is set, live runs and approvals need header x-owner-token with that value.
+ * - Otherwise a live run needs an explicit opt-in (body live_opt_in: true), and an approval needs an
+ *   explicit owner confirmation (body owner_confirm: true). The UI sends these only on a deliberate click.
+ * Replay runs need neither.
+ */
+function ownerTokenOk(req: IncomingMessage): boolean | null {
+  const configured = optionalEnv(process.env.SUBNET_DESK_OWNER_TOKEN);
+  if (!configured) return null;
+  const given = String(req.headers["x-owner-token"] ?? "");
+  const a = Buffer.from(given), b = Buffer.from(configured);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
 const PORT = Number(process.env.PORT ?? 8787);
 const HOST = process.env.HOST ?? "127.0.0.1";
 
@@ -54,6 +71,7 @@ const server = createServer(async (req, res) => {
         agent_hotkey: desk.cfg.agentHotkey,
         live_auth: desk.liveReadiness(),
         default_mode: process.env.SUBNET_DESK_MODE === "live" ? "live" : "replay",
+        owner_token_required: Boolean(optionalEnv(process.env.SUBNET_DESK_OWNER_TOKEN)),
         presets: [
           { id: "services", label: "Research: subnet services", question: "What changed in Bittensor subnet services this month?", scenario: "normal" },
           { id: "payments", label: "Research: how agents pay", question: "How do AI agents pay for Bittensor subnet services, and how can spend be bounded?", scenario: "normal" },
@@ -70,6 +88,11 @@ const server = createServer(async (req, res) => {
     }
     if (url.pathname === "/api/run" && req.method === "POST") {
       const body = await readBody(req);
+      if (body.mode === "live") {
+        const tok = ownerTokenOk(req);
+        if (tok === false) return json(res, 403, { error: "Live runs need the owner token (x-owner-token)." });
+        if (tok === null && body.live_opt_in !== true) return json(res, 403, { error: "Live runs need an explicit opt-in (live_opt_in: true) from a deliberate click, or the owner token." });
+      }
       const result = await desk.run({
         question: body.question, ai4: body.ai4, mode: body.mode === "live" ? "live" : "replay",
         scenario: ["normal", "injection", "overspend", "unverified"].includes(body.scenario) ? body.scenario : "normal",
@@ -80,6 +103,9 @@ const server = createServer(async (req, res) => {
     }
     if (url.pathname === "/api/approve" && req.method === "POST") {
       const body = await readBody(req);
+      const tok = ownerTokenOk(req);
+      if (tok === false) return json(res, 403, { error: "Approvals need the owner token (x-owner-token)." });
+      if (tok === null && body.owner_confirm !== true) return json(res, 403, { error: "Approvals need an explicit owner confirmation (owner_confirm: true) or the owner token." });
       return json(res, 200, await desk.approve(String(body.hold_id ?? "")));
     }
     if (url.pathname === "/api/receipts") {

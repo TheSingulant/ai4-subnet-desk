@@ -79,8 +79,10 @@ export function verifyBinding(
     : "The signature does not verify under the trusted demo binding key.");
   const nameOk = expect.ai4 !== null && signed.statement.ai4 === expect.ai4;
   add("binding_name", "Match the .ai4 name", nameOk, nameOk ? `The binding names ${signed.statement.ai4}.` : `The binding names ${signed.statement.ai4}, not the verified name ${expect.ai4 ?? "(none)"}.`);
-  const hotkeyOk = signed.statement.bittensor_hotkey === expect.hotkey;
-  add("binding_hotkey", "Match the agent hotkey", hotkeyOk, hotkeyOk ? `Bound to Bittensor hotkey ${signed.statement.bittensor_hotkey}.` : `The binding names hotkey ${signed.statement.bittensor_hotkey}, but this desk runs as ${expect.hotkey}.`);
+  // An empty hotkey never verifies, even if both sides are empty.
+  const hotkeysPresent = String(expect.hotkey ?? "").trim() !== "" && String(signed.statement.bittensor_hotkey ?? "").trim() !== "";
+  const hotkeyOk = hotkeysPresent && signed.statement.bittensor_hotkey === expect.hotkey;
+  add("binding_hotkey", "Match the agent hotkey", hotkeyOk, !hotkeysPresent ? "The agent hotkey is empty. An empty hotkey is never accepted as a verified binding." : hotkeyOk ? `Bound to Bittensor hotkey ${signed.statement.bittensor_hotkey}.` : `The binding names hotkey ${signed.statement.bittensor_hotkey}, but this desk runs as ${expect.hotkey}.`);
   const polOk = signed.statement.policy_sha256 === expect.policySha256;
   add("binding_policy", "Match the Rulebook policy", polOk, polOk ? `The binding commits to policy SHA-256 ${signed.statement.policy_sha256}.` : "The binding commits to a different policy than the one loaded.");
   const t = expect.now.getTime();

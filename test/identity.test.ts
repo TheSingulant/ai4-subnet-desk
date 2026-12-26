@@ -51,11 +51,13 @@ test("tampered manifest fingerprint fails", async () => {
 });
 
 test("live check of architect.ai4 (read-only Polygon) passes when the network is reachable", async (t) => {
+  // Only an unreachable network skips. Assertion failures below are never swallowed as skips.
+  let rep;
   try {
-    const rep = await checkName("architect.ai4", { source: "live" });
-    if (rep.verdict === "could_not_check") { t.skip("Polygon RPC not reachable from this box"); return; }
-    assert.equal(rep.verdict, "valid");
-  } catch { t.skip("network unavailable"); }
+    rep = await checkName("architect.ai4", { source: "live" });
+  } catch { t.skip("network unavailable"); return; }
+  if (rep.verdict === "could_not_check") { t.skip("Polygon RPC not reachable from this box"); return; }
+  assert.equal(rep.verdict, "valid");
 });
 
 test("demo binding verifies, and fails when the hotkey, policy or name differs", () => {

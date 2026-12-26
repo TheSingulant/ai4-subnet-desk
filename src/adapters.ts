@@ -5,6 +5,45 @@ import { sha256Hex, sha256Json } from "./hash.ts";
 import { usdToMicros } from "./money.ts";
 import { PRICES, SUBNETS } from "./catalog.ts";
 import { btauthConfigured, signBtauth } from "./btauth.ts";
+import { optionalEnv, envUsd } from "./env.ts";
+import type { DiscoveryResult } from "./discovery.ts";
+
+/** Harnyx list price per research task is $0.10 (fast or deep). Configurable with HARNYX_DEEP_ESTIMATE_USD. */
+export function harnyxDeepEstimateMicros(env: NodeJS.ProcessEnv = process.env): number {
+  return usdToMicros(envUsd(env.HARNYX_DEEP_ESTIMATE_USD, PRICES.harnyx_task));
+}
+
+/**
+ * Turn discovery output into adapter routes.
+ * A discovered endpoint is used only when it is https and on the same origin as the trusted
+ * static catalog entry for that subnet (the catalog stays the allowlist). Anything else,
+ * including a missing or failed discovery, falls back to the static catalog.
+ * An explicit *_API_BASE environment override always wins.
+ */
+export function routesFromDiscovery(discovery: DiscoveryResult | null, env: NodeJS.ProcessEnv = process.env): Record<number, Route> {
+  const out: Record<number, Route> = {};
+  const overrideName: Record<number, string> = { 22: "DESEARCH_API_BASE", 64: "CHUTES_API_BASE", 67: "HARNYX_API_BASE", 84: "SOREN_API_BASE" };
+  for (const n of [22, 64, 67, 84]) {
+    const catalog = SUBNETS[n].api_base.replace(/\/$/, "");
+    const override = optionalEnv(env[overrideName[n]]);
+    if (override) { out[n] = { base: override.replace(/\/$/, ""), source: "env_override", note: overrideName[n] + " override" }; continue; }
+    const svc = discovery?.services.find((s) => s.netuid === n);
+    let chosen: Route | null = null;
+    if (svc && !svc.error) {
+      for (const ep of svc.endpoints ?? []) {
+        try {
+          const u = new URL(ep);
+          if (u.protocol === "https:" && u.origin === new URL(catalog).origin) {
+            chosen = { base: catalog, source: "discovery", note: "discovered endpoint " + ep + " matches the trusted catalog origin" };
+            break;
+          }
+        } catch { /* ignore malformed endpoint */ }
+      }
+    }
+    out[n] = chosen ?? { base: catalog, source: "catalog", note: svc ? "discovery did not confirm a trusted endpoint; static catalog used" : "no discovery result; static catalog used" };
+  }
+  return out;
+}
 
 export type Mode = "replay" | "live";
 
@@ -25,7 +64,27 @@ export interface AdapterResult {
   mode: Mode;
   provenance: string;
   error?: string;
+  /** True only when a live outbound HTTP request was actually dispatched. Always false in Replay. */
+  outbound_request_sent: boolean;
+  /** Live Harnyx status polls (free GETs) made while waiting for the research task. */
+  polls?: PollRecord[];
+  /** Where the API base came from (live only). */
+  route_source?: RouteSource;
 }
+
+export interface PollRecord {
+  op: string;
+  status: number;
+  latency_ms: number;
+  request_sha256: string;
+  response_sha256: string;
+  task_status: string | null;
+  outbound_request_sent: boolean;
+}
+
+export type RouteSource = "env_override" | "discovery" | "catalog";
+
+export interface Route { base: string; source: RouteSource; note: string }
 
 export interface CallContext { question: string; preset: string }
 
@@ -117,6 +176,7 @@ export class ReplayAdapter implements SubnetAdapter {
     else if (estimateMicros(netuid, op, args) === 0) { cost = 0; basis = "none"; }
     else { cost = estimateMicros(netuid, op, args); basis = "list_price"; }
     return {
+      outbound_request_sent: false,
       ok: true, status: netuid === 67 && op === "POST /v1/research/tasks" ? 202 : 200, latency_ms: latency, json, bytes: raw,
       content_type: isAudio ? "audio/mpeg" : "application/json", cost_micros: cost, cost_basis: basis,
       request_sha256: sha256Json(request), response_sha256: sha256Hex(raw),
@@ -156,8 +216,16 @@ interface AuthPlan { kind: "api_key" | "btauth" | "none"; header?: string; value
 export class LiveAdapter implements SubnetAdapter {
   mode: Mode = "live";
   private cfg: LiveConfig;
+  private routes: Record<number, Route> | null = null;
 
   constructor(cfg: LiveConfig) { this.cfg = cfg; }
+
+  /** Feed discovery output into routing (see routesFromDiscovery). */
+  setDiscovery(discovery: DiscoveryResult | null) { this.routes = routesFromDiscovery(discovery, this.cfg.env); }
+
+  routeFor(netuid: number): Route {
+    return (this.routes ?? routesFromDiscovery(null, this.cfg.env))[netuid] ?? { base: SUBNETS[netuid].api_base, source: "catalog", note: "static catalog" };
+  }
 
   private authFor(netuid: number): AuthPlan {
     const env = this.cfg.env;
@@ -167,8 +235,11 @@ export class LiveAdapter implements SubnetAdapter {
     const canSign = btauthConfigured(env) && Boolean(env.SUBNET_DESK_PYTHON);
     if (prefer === "btauth" && canSign) return { kind: "btauth" };
     if (key) {
-      // Desearch documents its key in the Authorization header; send it as given, adding Bearer if missing.
-      const value = netuid === 22 && !/^bearer\s/i.test(key) && env.DESEARCH_AUTH_SCHEME !== "raw" ? key : /^bearer\s/i.test(key) ? key : "Bearer " + key;
+      // Desearch documents its key raw in the Authorization header (default). DESEARCH_AUTH_SCHEME=bearer adds the Bearer prefix.
+      const scheme = (optionalEnv(env.DESEARCH_AUTH_SCHEME) ?? "raw").toLowerCase();
+      const value = /^bearer\s/i.test(key) ? key
+        : netuid === 22 && scheme !== "bearer" ? key
+        : "Bearer " + key;
       return { kind: "api_key", header: "Authorization", value };
     }
     if (canSign) return { kind: "btauth" };
@@ -187,11 +258,10 @@ export class LiveAdapter implements SubnetAdapter {
 
   private base(netuid: number): string {
     const env = this.cfg.env;
-    const override: Record<number, string | undefined> = { 22: env.DESEARCH_API_BASE, 64: env.CHUTES_API_BASE, 67: env.HARNYX_API_BASE, 84: env.SOREN_API_BASE };
-    return (override[netuid] ?? SUBNETS[netuid].api_base).replace(/\/$/, "");
+    return this.routeFor(netuid).base;
   }
 
-  private async send(netuid: number, method: string, path: string, body: unknown, extraHeaders: Record<string, string> = {}): Promise<{ status: number; bytes: Uint8Array; headers: Headers; latency: number; requestSha: string }> {
+  private async send(netuid: number, method: string, path: string, body: unknown, extraHeaders: Record<string, string> = {}): Promise<{ status: number; bytes: Uint8Array; headers: Headers; latency: number; requestSha: string; sent: boolean }> {
     const bodyBytes = body === undefined ? new Uint8Array() : Buffer.from(JSON.stringify(body), "utf8");
     const headers: Record<string, string> = { accept: "*/*", ...extraHeaders };
     if (body !== undefined) headers["content-type"] = "application/json";
@@ -209,12 +279,19 @@ export class LiveAdapter implements SubnetAdapter {
     }
     const f = this.cfg.fetchFn ?? fetch;
     const t0 = performance.now();
+    let sent = false;
+    try {
     const res = await f(this.base(netuid) + path, {
       method, headers, body: body === undefined ? undefined : bodyBytes, redirect: "error",
       signal: AbortSignal.timeout(Number(this.cfg.env.SUBNET_HTTP_TIMEOUT_MS ?? 60000)),
     });
+    sent = true;
     const bytes = new Uint8Array(await res.arrayBuffer());
-    return { status: res.status, bytes, headers: res.headers, latency: Math.round(performance.now() - t0), requestSha: sha256Hex(Buffer.concat([Buffer.from(method + " " + path + "\n"), Buffer.from(bodyBytes)])) };
+    return { status: res.status, bytes, headers: res.headers, latency: Math.round(performance.now() - t0), requestSha: sha256Hex(Buffer.concat([Buffer.from(method + " " + path + "\n"), Buffer.from(bodyBytes)])), sent };
+    } catch (e: any) {
+      if (e && typeof e === "object") e.outbound_request_sent = sent;
+      throw e;
+    }
   }
 
   async call(netuid: number, op: string, args: Record<string, any>, _ctx: CallContext): Promise<AdapterResult> {
@@ -230,7 +307,7 @@ export class LiveAdapter implements SubnetAdapter {
       const r = await this.send(netuid, method, path, body, netuid === 67 ? { accept: "application/json" } : {});
       return this.finish(netuid, op, args, r);
     } catch (e: any) {
-      return this.failure(netuid, op, args, e?.message ?? String(e));
+      return this.failure(netuid, op, args, e?.message ?? String(e), Boolean(e?.outbound_request_sent));
     }
   }
 
@@ -238,26 +315,43 @@ export class LiveAdapter implements SubnetAdapter {
     const { _stage, ...payload } = args;
     const created = await this.send(67, "POST", "/v1/research/tasks", payload, { accept: "application/json" });
     if (created.status !== 202 && created.status !== 200) return this.finish(67, "POST /v1/research/tasks", args, created);
-    const task = JSON.parse(Buffer.from(created.bytes).toString("utf8"));
-    const id = String(task.id);
+    let task: any = null;
+    try { task = JSON.parse(Buffer.from(created.bytes).toString("utf8")); } catch { task = null; }
+    const rawId = task?.id;
+    if ((typeof rawId !== "string" && typeof rawId !== "number") || String(rawId).trim() === "") {
+      const bad = this.finish(67, "POST /v1/research/tasks", args, created);
+      bad.ok = false;
+      bad.error = "Harnyx did not return a task id; not polling.";
+      return bad;
+    }
+    const id = String(rawId).trim();
+    const polls: PollRecord[] = [];
     const deadline = Date.now() + Number(this.cfg.env.HARNYX_MAX_WAIT_MS ?? 600000);
     const every = Number(this.cfg.env.HARNYX_POLL_MS ?? 10000);
     let latency = created.latency;
     let last = created;
     while (Date.now() < deadline) {
       await new Promise((r) => setTimeout(r, every));
-      last = await this.send(67, "GET", "/v1/research/tasks/" + encodeURIComponent(id), undefined, { accept: "application/json" });
+      try {
+        last = await this.send(67, "GET", "/v1/research/tasks/" + encodeURIComponent(id), undefined, { accept: "application/json" });
+      } catch (e: any) {
+        polls.push({ op: "GET /v1/research/tasks/{task_id}", status: 0, latency_ms: 0, request_sha256: sha256Hex("GET /v1/research/tasks/" + id), response_sha256: sha256Hex(""), task_status: null, outbound_request_sent: Boolean(e?.outbound_request_sent) });
+        throw e;
+      }
       latency += last.latency;
+      let st: any = null;
+      try { st = JSON.parse(Buffer.from(last.bytes).toString("utf8")); } catch { st = null; }
+      polls.push({ op: "GET /v1/research/tasks/{task_id}", status: last.status, latency_ms: last.latency, request_sha256: last.requestSha, response_sha256: sha256Hex(last.bytes), task_status: st?.status ?? null, outbound_request_sent: last.sent });
       if (last.status !== 200) break;
-      const st = JSON.parse(Buffer.from(last.bytes).toString("utf8"));
-      if (st.status === "completed" || st.status === "failed") break;
+      if (st?.status === "completed" || st?.status === "failed") break;
     }
     const res = this.finish(67, "POST /v1/research/tasks", args, { ...last, latency, requestSha: created.requestSha });
+    res.polls = polls;
     if (res.json && res.json.status && res.json.status !== "completed") { res.ok = false; res.error = "Harnyx task status: " + res.json.status; }
     return res;
   }
 
-  private finish(netuid: number, op: string, args: Record<string, any>, r: { status: number; bytes: Uint8Array; headers: Headers; latency: number; requestSha: string }): AdapterResult {
+  private finish(netuid: number, op: string, args: Record<string, any>, r: { status: number; bytes: Uint8Array; headers: Headers; latency: number; requestSha: string; sent?: boolean }): AdapterResult {
     const ct = r.headers.get("content-type") ?? "";
     let json: any = null;
     if (ct.includes("json") || (r.bytes.length && (r.bytes[0] === 0x7b || r.bytes[0] === 0x5b))) {
@@ -280,13 +374,15 @@ export class LiveAdapter implements SubnetAdapter {
       ok, status: r.status, latency_ms: r.latency, json, bytes: r.bytes, content_type: ct, cost_micros: ok ? cost : 0, cost_basis: basis,
       request_sha256: r.requestSha, response_sha256: sha256Hex(r.bytes),
       request_id: r.headers.get("x-request-id") ?? json?.id ?? null, mode: "live",
-      provenance: `Live HTTP ${SUBNETS[netuid]?.api_base ?? ""} (${this.authFor(netuid).kind})`,
+      outbound_request_sent: r.sent ?? true, route_source: this.routeFor(netuid).source,
+      provenance: `Live HTTP ${this.base(netuid)} (${this.authFor(netuid).kind}, route: ${this.routeFor(netuid).source})`,
       error: ok ? undefined : `HTTP ${r.status}` + (json ? ": " + JSON.stringify(json).slice(0, 200) : ""),
     };
   }
 
-  private failure(netuid: number, op: string, args: Record<string, any>, message: string): AdapterResult {
+  private failure(netuid: number, op: string, args: Record<string, any>, message: string, sent = false): AdapterResult {
     return {
+      outbound_request_sent: sent,
       ok: false, status: 0, latency_ms: 0, json: null, bytes: new Uint8Array(), content_type: "", cost_micros: 0, cost_basis: "none",
       request_sha256: sha256Json({ netuid, op, args }), response_sha256: sha256Hex(""), request_id: null, mode: "live",
       provenance: "Live HTTP (request not completed)", error: message,

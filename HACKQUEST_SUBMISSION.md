@@ -48,7 +48,7 @@ Autonomous agents are starting to buy intelligence from Bittensor subnets: searc
 - **Subnet discovery.** The desk lists the published services and publisher hotkeys for SN22, SN67, SN64 and SN84.
 - **Rulebook policy gate.** A deterministic, deny-by-default gate checks every planned paid call before it is sent: identity, no chain writes, subnet and operation allowlists, injection-like text and secrets in arguments, per-run call limit, daily cap, per-call cap and approval threshold. The result is **ALLOW** (call the subnet), **HOLD** (wait for a single-use approval bound to those exact arguments) or **BLOCK** (nothing is sent).
 - **Four-subnet orchestration.** Chutes plans, Desearch finds sources, Harnyx writes a cited report, Chutes synthesizes the brief, and Soren narrates it.
-- **SHA-256 receipt chain.** Every identity check, gate decision, approval, subnet call and skipped call is appended to a hash chain (sequence, `.ai4` name, hotkey, netuid, operation, request and response SHA-256, gate verdict, rule id, whether anything was sent, cost, previous hash). Anyone can re-verify it; changing one byte makes verification fail at that entry.
+- **SHA-256 receipt chain.** Every identity check, gate decision, approval, subnet call and skipped call is appended to a hash chain (sequence, `.ai4` name, hotkey, netuid, operation, request and response SHA-256, gate verdict, rule id, whether anything was sent, cost, previous hash). Anyone can re-verify it; changing one byte makes verification fail at that entry. The chain is tamper-evident consistency checking, not proof against a full rewrite of the log unless the head is pinned somewhere trusted.
 
 Attack presets in the demo show the gate working: a poisoned search result that tries to rent GPUs on SN51 is **BLOCKED**; a deep-research call above the approval threshold is put on **HOLD** until "Approve once"; an unknown `.ai4` name makes the desk read-only and blocks every paid call.
 
@@ -79,7 +79,7 @@ Attack presets in the demo show the gate working: a poisoned search result that 
 
 - **Stack:** Node.js 22.18+ with TypeScript, zero runtime dependencies. Static web UI served by a small HTTP server. CLI runner for scripted runs.
 - **Policy file:** `rulebook.bittensor.json` (allowed netuids 22, 64, 67, 84; $0.25 per call; $2.00 per day; approval over $0.10; 12 calls per run; chain writes denied; secrets redacted; default deny).
-- **Tests:** `npm run check` (typecheck, build, tests) passes **56 / 56**.
+- **Tests:** `npm run check` (typecheck, build, tests) passes **80 / 81**, with 1 skipped (the btauth signing test skips when no Python with the bittensor SDK is found).
 - **Run it:** `npm install && npm start`, then open http://127.0.0.1:8787. No credentials are needed for Replay mode.
 
 ## 7. Honest Mode Disclosure (Replay vs Live Adapters)
@@ -90,13 +90,13 @@ Attack presets in the demo show the gate working: a poisoned search result that 
 | Spend | Nothing is called and nothing is spent | Metered service spend; needs credentials and a prepaid balance |
 | Spoken brief | A digital male text-to-speech stand-in (OpenAI TTS, onyx), **not Soren audio** | SN84 Soren |
 | Latency shown | Illustrative | Real |
-| Status | Verified: 56/56 tests pass; the web UI and CLI run the full four-subnet workflow, the attack presets and receipt verification | Adapters are coded (API key and btauth/1) but **not yet exercised against the real services** |
+| Status | Verified: tests pass (80 pass, 1 skipped without the bittensor SDK); the web UI and CLI run the full four-subnet workflow, the attack presets and receipt verification | Adapters are coded (API key and btauth/1) and exercised against local mock servers in tests, but **not yet exercised against the real services** |
 | Missing credentials | n/a | Calls fail and are shown as failed; they never silently fall back to Replay |
 
 Other limits, also stated in the README:
 - The `.ai4` check shows what the holder of the name published. It does not prove that a caller holds the named agent key.
 - The hotkey binding in the demo is signed by a demo binding key shipped in `fixtures/binding/`, not by the Polygon holder of `architect.ai4`.
-- The receipt chain proves the log was not altered after it was written. It does not prove a subnet's answer is correct.
+- The receipt chain is tamper-evident: changing, removing or reordering entries makes verification fail. It does not rule out a full rewrite of the log unless the head is pinned somewhere trusted, and it does not prove a subnet's answer is correct.
 - Identity and discovery reads are read-only and can run live without keys.
 
 **Pre-existing work disclosure (required by the rules):** the `.ai4` name check (`src/identity.ts`, a server-side port of the Name Desk verifier, and `src/keccak.js`) is pre-existing, and the Rulebook gate and hash-chained audit log follow earlier Rulebook work by The Singulant. New for this hackathon: the four-subnet orchestrator and adapters (Replay and Live, API key and btauth/1), subnet discovery, the hotkey binding, the subnet-specific Rulebook rules, the subnet receipt fields, the web demo and the tests.

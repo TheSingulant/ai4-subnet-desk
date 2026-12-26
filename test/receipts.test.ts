@@ -93,7 +93,8 @@ test("every gate decision and subnet call is receipted", async () => {
   const calls = r.receipts.filter((e) => e.kind === "subnet_call");
   assert.equal(decisions.length, r.timeline.length);
   assert.equal(calls.length, r.timeline.filter((t) => t.executed).length);
-  for (const c of calls) { assert.ok(c.request_sha256 && c.response_sha256); assert.equal(c.outbound_request_sent, true); }
+  // Replay never sends an outbound request.
+  for (const c of calls) { assert.ok(c.request_sha256 && c.response_sha256); assert.equal(c.outbound_request_sent, false); }
 });
 
 test("a contiguous slice of the chain (one run) verifies, and tampering inside it fails", async () => {

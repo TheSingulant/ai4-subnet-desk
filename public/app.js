@@ -1,13 +1,14 @@
 /* AI4 Subnet Desk UI. No login. All dynamic text is inserted with textContent. */
 (() => {
   const $ = (id) => document.getElementById(id);
-  const state = { mode: "replay", run: null, receipts: [], original: null, config: null, scenario: "normal", preset: "services" };
+  const state = { mode: "replay", run: null, receipts: [], original: null, config: null, scenario: "normal", preset: "services", ownerToken: "" };
 
   function el(tag, text, cls) { const e = document.createElement(tag); if (text !== undefined && text !== null) e.textContent = String(text); if (cls) e.className = cls; return e; }
   function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
   function short(h) { return h ? String(h).slice(0, 10) + "…" + String(h).slice(-6) : "—"; }
   function usd(n) { if (n === null || n === undefined) return "—"; return "$" + (n === 0 ? "0" : n < 0.01 ? n.toFixed(6).replace(/0+$/, "") : n.toFixed(3).replace(/0$/, "")); }
-  async function api(path, opts) { const r = await fetch(path, opts); return r.json(); }
+  async function api(path, opts) { const r = await fetch(path, opts); const j = await r.json(); if (!r.ok && j && !j.error) j.error = "HTTP " + r.status; return j; }
+  function ownerHeaders() { const t = state.ownerToken; return t ? { "x-owner-token": t } : {}; }
   function pill(text, cls) { return el("span", text, "pill " + (cls || "")); }
 
   function kv(pairs) {
@@ -40,7 +41,7 @@
     for (const pr of state.config.presets) {
       const b = el("button", pr.label, pr.scenario !== "normal" ? "attack" : "");
       b.dataset.id = pr.id;
-      b.onclick = () => { $("question").value = pr.question; $("ai4").value = pr.scenario === "unverified" ? "unknown-agent.ai4" : "architect.ai4"; state.scenario = pr.scenario; state.preset = pr.id; run(); };
+      b.onclick = () => { $("question").value = pr.question; $("ai4").value = pr.scenario === "unverified" ? "unknown-agent.ai4" : "architect.ai4"; state.scenario = pr.scenario; state.preset = pr.id; run({ explicit: true }); };
       p.append(b);
     }
     $("policy-hash").textContent = "policy SHA-256 " + state.config.policy_sha256;
@@ -131,7 +132,12 @@
       det.append(ul); box.append(det);
       if (c.verdict === "HOLD" && c.hold_id && run.holds.some((h) => h.hold_id === c.hold_id)) {
         const b = el("button", "Approve once (owner, demo)", "primary");
-        b.onclick = async () => { b.disabled = true; const r = await api("/api/approve", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ hold_id: c.hold_id }) }); if (r.ok) { state.run = r.run; render(r.run); await loadReceipts(); } else { b.disabled = false; alert(r.error); } };
+        b.onclick = async () => {
+          b.disabled = true;
+          if (state.config && state.config.owner_token_required && !state.ownerToken) { const t = prompt("Owner token for approvals:"); if (!t) { b.disabled = false; return; } state.ownerToken = t; }
+          const r = await api("/api/approve", { method: "POST", headers: { "content-type": "application/json", ...ownerHeaders() }, body: JSON.stringify({ hold_id: c.hold_id, owner_confirm: true }) });
+          if (r.ok) { state.run = r.run; render(r.run); await loadReceipts(); $("status").textContent = "Approved · workflow " + (r.run.workflow === "waiting_for_approval" ? "still waiting for another approval" : "resumed and completed"); } else { b.disabled = false; alert(r.error); }
+        };
         box.append(b);
         box.append(el("div", "Single-use approval bound to these exact arguments: " + c.approval_binding_sha256, "small mono muted"));
       }
@@ -226,12 +232,19 @@
     renderAudio(run);
   }
 
-  async function run() {
+  async function run(opts) {
+    const explicit = Boolean(opts && opts.explicit);
     const btn = $("run"); btn.disabled = true; $("status").textContent = "Running…";
     const reads = $("reads").value;
-    const body = { question: $("question").value, ai4: $("ai4").value, mode: state.mode, scenario: state.scenario, preset: state.preset, discovery: reads, identity: reads };
+    if (state.mode === "live" && !explicit) { $("status").textContent = "Live mode can spend metered credit. Click Run the desk to start a live run."; return; }
+    if (state.mode === "live" && state.config && state.config.owner_token_required && !state.ownerToken) {
+      const t = prompt("Owner token for live runs:");
+      if (!t) { $("status").textContent = "Live run cancelled: owner token required."; return; }
+      state.ownerToken = t;
+    }
+    const body = { question: $("question").value, ai4: $("ai4").value, mode: state.mode, scenario: state.scenario, preset: state.preset, discovery: reads, identity: reads, live_opt_in: state.mode === "live" && explicit };
     try {
-      const r = await api("/api/run", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+      const r = await api("/api/run", { method: "POST", headers: { "content-type": "application/json", ...ownerHeaders() }, body: JSON.stringify(body) });
       if (r.error) throw new Error(r.error);
       state.run = r; $("receipt-json").textContent = ""; render(r); await loadReceipts();
       $("status").textContent = "Run " + r.run_id + " finished · " + r.timeline.length + " planned calls";
@@ -241,10 +254,15 @@
 
   $("mode-replay").onclick = () => setMode("replay");
   $("mode-live").onclick = () => setMode("live");
-  $("run").onclick = () => { state.scenario = $("ai4").value.trim() && $("ai4").value.trim() !== "architect.ai4" ? "normal" : "normal"; state.preset = undefined; run(); };
+  $("run").onclick = () => { state.scenario = "normal"; state.preset = undefined; run({ explicit: true }); };
   $("verify").onclick = verify;
   $("tamper").onclick = tamper;
   $("restore").onclick = restore;
   $("only-run").onchange = loadReceipts;
-  loadConfig().then(() => { state.scenario = "normal"; state.preset = "services"; run(); });
+  // Page load only auto-runs Replay. A live default never starts a paid run without a deliberate click.
+  loadConfig().then(() => {
+    state.scenario = "normal"; state.preset = "services";
+    if (state.mode === "replay") run();
+    else $("status").textContent = "Live mode is selected. Click Run the desk to start a live run.";
+  });
 })();
