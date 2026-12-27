@@ -1,7 +1,16 @@
+![AI⁴ Subnet Desk](docs/assets/banner.png)
+
 # AI⁴ Subnet Desk
 
 **A policy-gated, identity-bound research agent that runs on Bittensor subnets.**
 By **The Singulant**.
+
+[![4 Bittensor Subnets](https://img.shields.io/badge/Bittensor-4%20Subnets%20%C2%B7%20SN22%20%C2%B7%20SN64%20%C2%B7%20SN67%20%C2%B7%20SN84-6d28d9?style=for-the-badge)](https://github.com/TheSingulant/ai4-subnet-desk)
+[![80/80 Tests](https://img.shields.io/badge/Tests-80%2F80%20passing-16a34a?style=for-the-badge)](#quick-start-offline-no-credentials)
+[![Tamper-Evident Receipts](https://img.shields.io/badge/Receipts-Tamper--evident%20SHA--256-0891b2?style=for-the-badge)](#architecture)
+[![Demo Video](https://img.shields.io/badge/Demo-YouTube%202%3A36-dc2626?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/KlPPdLxCMKw)
+
+**[Demo video](https://youtu.be/KlPPdLxCMKw)** · **[HackQuest submission package](HACKQUEST_SUBMISSION.md)** · **[Judge click-through](#judge-click-through-about-3-minutes-no-key-needed)**
 
 An AI agent with a verifiable `.ai4` identity researches a question across four Bittensor subnets:
 
@@ -18,6 +27,23 @@ Every paid subnet call passes a deterministic **Rulebook policy gate** first (AL
 Built for the **2026 Bittensor Global Hackathon, Track 3: Build with Bittensor Subnets** (four distinct subnets, multi-subnet bonus +8).
 
 **Demo video (2:36, unlisted):** https://youtu.be/KlPPdLxCMKw
+
+
+## Visual walkthrough
+
+Screenshots of the local web demo in **Replay** mode. Replay fixtures are synthetic, and nothing is spent.
+
+![Full 4-subnet Replay run](docs/assets/screen-overview.png)
+
+**Full 4-subnet Replay run.** The `.ai4` identity check and signed hotkey binding, the SN64 Chutes planner routing SN22, SN67, SN64 and SN84, every planned call marked ALLOW by the Rulebook gate, the cited brief with verified sources, and the SN84 Soren spoken brief.
+
+![Policy gate: BLOCK, HOLD and human approval](docs/assets/screen-hold-resume.png)
+
+**Policy gate: BLOCK, HOLD and resume.** A poisoned search result proposes SN51, which the gate blocks (`R3_SUBNET_NOT_ALLOWLISTED`). The overspend preset holds the SN67 Harnyx deep-research call above the $0.10 approval threshold. **Approve once** releases a single-use approval, SN67 runs, and the brief is rebuilt with Harnyx sources.
+
+![Tamper-evident receipt chain](docs/assets/screen-receipts.png)
+
+**Tamper-evident receipt chain.** Each entry records the gate verdict, rule, `sent?` (whether an outbound request was sent), USD cost, `prev_hash` and `entry_hash`. **Verify chain** reports PASS for the run, including the hold, approval and resume. The receipt inspector records `outbound_request_sent` and `run_prev_hash`, and `npm run verify` re-checks an exported receipt file.
 
 ## Quick start (offline, no credentials)
 
@@ -73,6 +99,30 @@ npm run check        # all three
 - Identity and discovery are read-only and can run live without any key: the `.ai4` check reads public Polygon state, and discovery reads the public service documents (plus the mainnet registry when a bittensor SDK Python is configured).
 
 ## Architecture
+
+```mermaid
+flowchart TD
+  A[".ai4 identity check + signed hotkey binding"] --> D["Discovery: SN22 · SN64 · SN67 · SN84"]
+  D --> P["Planner: SN64 Chutes"]
+  P --> G{"Rulebook policy gate"}
+  G -->|ALLOW| S22["SN22 Desearch · web sources"]
+  G -->|ALLOW| S67["SN67 Harnyx · deep research"]
+  G -->|ALLOW| S84["SN84 Soren · spoken brief"]
+  G -->|ALLOW| S64["SN64 Chutes · synthesize brief"]
+  G -->|HOLD| H["Human approval · Approve once"]
+  H -->|single-use approval| S67
+  G -->|BLOCK| B["SN51 and other unlisted subnets · nothing sent"]
+  S22 --> C["Citation validator"]
+  S67 --> C
+  S64 --> C
+  C --> N["Cited brief + narration"]
+  S84 --> N
+  G -.-> R["Per-run hash-chained receipt log"]
+  H -.-> R
+  B -.-> R
+  N -.-> R
+  R --> V["npm run verify"]
+```
 
 ```
  Browser UI (guest mode)
